@@ -7,6 +7,8 @@ test suite cover all three connection types without a Home Assistant install.
 
 from __future__ import annotations
 
+import ipaddress
+import re
 from typing import Any
 
 from modbus_connection import ModbusSerialParams, ModbusTcpParams
@@ -31,6 +33,15 @@ from .const import (
     DEFAULT_PORT,
     DEFAULT_STOPBITS,
 )
+
+# A DNS name: dot-separated labels of letters, digits and inner hyphens.
+_HOSTNAME = re.compile(
+    r"(?=.{1,253}$)[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?"
+    r"(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)*"
+)
+# A device node (Linux, macOS) or a Windows COM port; no URL schemes such as
+# ``socket://`` or ``rfc2217://``, which the TCP types already cover.
+_SERIAL_PORT = re.compile(r"(?:/dev/[A-Za-z0-9_.:/-]+|COM[0-9]+)")
 
 # Line speed assumed for RTU frames tunnelled over TCP; see the tcp_rtu branch.
 _SOCKET_BAUDRATE = 115200
@@ -102,3 +113,21 @@ def probe_error_key(error: BaseException) -> str | None:
     if isinstance(error, ModbusError):
         return "cannot_connect"
     return None
+
+
+def is_valid_host(host: str) -> bool:
+    """Accept an IP address or a DNS name, nothing that could alter a URL.
+
+    The TCP-over-RTU type builds ``socket://host:port`` for pyserial, so a host
+    carrying ``/``, ``?`` or ``@`` would change what that URL means.
+    """
+    try:
+        ipaddress.ip_address(host)
+    except ValueError:
+        return _HOSTNAME.fullmatch(host) is not None
+    return True
+
+
+def is_valid_serial_port(port: str) -> bool:
+    """Accept a device node or COM port; reject URL schemes and path tricks."""
+    return _SERIAL_PORT.fullmatch(port) is not None and ".." not in port.split("/")

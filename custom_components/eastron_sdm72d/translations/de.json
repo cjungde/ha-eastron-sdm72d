@@ -42,7 +42,9 @@
       "invalid_slave_id": "Das Gateway erreicht keinen Zähler mit dieser Slave-ID – Geräteadresse prüfen.",
       "unknown": "Unbekannter Fehler.",
       "no_response": "Keine Antwort vom Zähler – Adresse und Port, Verkabelung, Baudrate und Slave-ID prüfen.",
-      "unsupported_device": "Das Gerät antwortet, ist aber kein SDM72D – Adresse und Slave-ID prüfen."
+      "unsupported_device": "Das Gerät antwortet, ist aber kein SDM72D – Adresse und Slave-ID prüfen.",
+      "invalid_host": "Gib eine IP-Adresse oder einen Hostnamen ein, z. B. 192.168.1.20.",
+      "invalid_serial_port": "Gib einen Gerätepfad wie /dev/ttyUSB0 oder einen COM-Port ein."
     },
     "abort": {
       "already_configured": "Dieses Gerät ist bereits konfiguriert.",

@@ -11,6 +11,7 @@ from modbus_connection.exceptions import (
     ModbusConnectionError,
     ModbusTimeoutError,
 )
+import pytest
 
 from .conftest import load_module
 
@@ -110,3 +111,58 @@ def test_a_dead_link_is_a_connection_failure() -> None:
 
 def test_an_unrelated_error_is_left_for_the_caller() -> None:
     assert probe_error_key(ValueError("boom")) is None
+
+
+_connection = load_module("connection")
+is_valid_host = _connection.is_valid_host
+is_valid_serial_port = _connection.is_valid_serial_port
+
+
+@pytest.mark.parametrize(
+    "host",
+    ["192.168.25.10", "meter.local", "gateway", "my-gw.example.org", "::1", "fe80::1"],
+)
+def test_hosts_that_are_addresses_or_names_are_accepted(host: str) -> None:
+    assert is_valid_host(host)
+
+
+@pytest.mark.parametrize(
+    "host",
+    [
+        "",
+        "host/with/path",
+        "host?logging=debug",
+        "user@host",
+        "host:502",
+        "-leading-hyphen",
+        "has space",
+        "a" * 64 + ".example",
+        "[::1]",
+    ],
+)
+def test_hosts_that_could_alter_a_url_are_rejected(host: str) -> None:
+    assert not is_valid_host(host)
+
+
+@pytest.mark.parametrize(
+    "port",
+    ["/dev/ttyUSB0", "/dev/serial/by-id/usb-FTDI_FT232R-if00-port0", "COM3"],
+)
+def test_device_nodes_and_com_ports_are_accepted(port: str) -> None:
+    assert is_valid_serial_port(port)
+
+
+@pytest.mark.parametrize(
+    "port",
+    [
+        "",
+        "ttyUSB0",
+        "socket://10.0.0.1:502",
+        "rfc2217://host:2217",
+        "/dev/../etc/passwd",
+        "/etc/passwd",
+        "/dev/tty USB",
+    ],
+)
+def test_other_serial_ports_are_rejected(port: str) -> None:
+    assert not is_valid_serial_port(port)

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import contextlib
+import math
 import struct
 from typing import TYPE_CHECKING
 
@@ -21,6 +22,19 @@ DEFAULT_PASSWORD = 1000.0  # factory default, stored as an IEEE 754 float
 # Holding register 0xF010: writing 0x0003 clears the resettable energy counters.
 _REG_RESET = 0xF010
 _VAL_RESET = 0x0003
+
+
+def finite_or_none(value: float | None, digits: int) -> float | None:
+    """Round a reading, or return None when there is no usable number.
+
+    A register the meter cannot measure holds a NaN, which the device library
+    hands over as None; infinity is treated alike. Home Assistant has no use
+    for either as a state, so they are published as unknown.
+    """
+    if value is None or not math.isfinite(value):
+        return None
+    # "+ 0.0" turns -0.0 into 0.0
+    return round(value, digits) + 0.0
 
 
 class SDM72DMeter:

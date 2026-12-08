@@ -17,7 +17,12 @@ from homeassistant.helpers.selector import (
 )
 import voluptuous as vol
 
-from .connection import params_from_entry_data, probe_error_key
+from .connection import (
+    is_valid_host,
+    is_valid_serial_port,
+    params_from_entry_data,
+    probe_error_key,
+)
 from .const import (
     CONF_BAUDRATE,
     CONF_CONNECTION_TYPE,
@@ -150,27 +155,52 @@ class SDM72DConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
         return self.async_show_form(step_id="user", data_schema=_SCHEMA_CONNECTION_TYPE)
 
+    async def _async_finish(self, data: dict, title: str, unique_id: str) -> FlowResult:
+        """Create the entry, or update the one being reconfigured."""
+        entry = self._reconfigure_entry
+        if entry is None:
+            await self.async_set_unique_id(unique_id)
+            self._abort_if_unique_id_configured()
+            return self.async_create_entry(title=title, data=data)
+
+        if any(
+            other.unique_id == unique_id and other.entry_id != entry.entry_id
+            for other in self._async_current_entries(include_ignore=False)
+        ):
+            return self.async_abort(reason="already_configured")
+        return self.async_update_reload_and_abort(
+            entry,
+            unique_id=unique_id,
+            title=title,
+            data=data,
+            # The poll interval lives in the options (they win over the entry
+            # data), so a value entered here has to land there to take effect.
+            options={**entry.options, CONF_SCAN_INTERVAL: data[CONF_SCAN_INTERVAL]},
+        )
+
     async def async_step_tcp(self, user_input=None) -> FlowResult:
         errors: dict[str, str] = {}
         defaults = self._reconfigure_entry.data if self._reconfigure_entry else {}
         if user_input is not None:
-            data = {CONF_CONNECTION_TYPE: self._connection_type, **user_input}
-            error = await _test_connection(self.hass, data)
-            if error is None:
-                if self._reconfigure_entry:
-                    return self.async_update_reload_and_abort(
-                        self._reconfigure_entry,
+            data = {
+                CONF_CONNECTION_TYPE: self._connection_type,
+                **user_input,
+                "host": user_input["host"].strip(),
+                CONF_SLAVE_ID: int(user_input[CONF_SLAVE_ID]),
+            }
+            if not is_valid_host(data["host"]):
+                errors["host"] = "invalid_host"
+            else:
+                error = await _test_connection(self.hass, data)
+                if error is None:
+                    return await self._async_finish(
+                        data,
                         title=f"SDM72D {data['host']}",
-                        data=data,
+                        unique_id=(
+                            f"{data['host']}:{data['port']}:{data[CONF_SLAVE_ID]}"
+                        ),
                     )
-                await self.async_set_unique_id(
-                    f"{data['host']}:{data['port']}:{data[CONF_SLAVE_ID]}"
-                )
-                self._abort_if_unique_id_configured()
-                return self.async_create_entry(
-                    title=f"SDM72D {data['host']}", data=data
-                )
-            errors["base"] = error
+                errors["base"] = error
 
         return self.async_show_form(
             step_id="tcp",
@@ -182,23 +212,23 @@ class SDM72DConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         errors: dict[str, str] = {}
         defaults = self._reconfigure_entry.data if self._reconfigure_entry else {}
         if user_input is not None:
-            data = {CONF_CONNECTION_TYPE: CONNECTION_RTU, **user_input}
-            error = await _test_connection(self.hass, data)
-            if error is None:
-                if self._reconfigure_entry:
-                    return self.async_update_reload_and_abort(
-                        self._reconfigure_entry,
+            data = {
+                CONF_CONNECTION_TYPE: CONNECTION_RTU,
+                **user_input,
+                CONF_SERIAL_PORT: user_input[CONF_SERIAL_PORT].strip(),
+                CONF_SLAVE_ID: int(user_input[CONF_SLAVE_ID]),
+            }
+            if not is_valid_serial_port(data[CONF_SERIAL_PORT]):
+                errors[CONF_SERIAL_PORT] = "invalid_serial_port"
+            else:
+                error = await _test_connection(self.hass, data)
+                if error is None:
+                    return await self._async_finish(
+                        data,
                         title=f"SDM72D {data[CONF_SERIAL_PORT]}",
-                        data=data,
+                        unique_id=f"{data[CONF_SERIAL_PORT]}:{data[CONF_SLAVE_ID]}",
                     )
-                await self.async_set_unique_id(
-                    f"{data[CONF_SERIAL_PORT]}:{data[CONF_SLAVE_ID]}"
-                )
-                self._abort_if_unique_id_configured()
-                return self.async_create_entry(
-                    title=f"SDM72D {data[CONF_SERIAL_PORT]}", data=data
-                )
-            errors["base"] = error
+                errors["base"] = error
 
         return self.async_show_form(
             step_id="rtu",

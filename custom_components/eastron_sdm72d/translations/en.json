@@ -42,7 +42,9 @@
       "invalid_slave_id": "The gateway reached no meter with this slave ID – check the meter address.",
       "unknown": "Unknown error.",
       "no_response": "No answer from the meter – check address and port, wiring, baud rate and slave ID.",
-      "unsupported_device": "The device answered but is not an SDM72D – check address and slave ID."
+      "unsupported_device": "The device answered but is not an SDM72D – check address and slave ID.",
+      "invalid_host": "Enter an IP address or host name, for example 192.168.1.20.",
+      "invalid_serial_port": "Enter a device path such as /dev/ttyUSB0 or a COM port."
     },
     "abort": {
       "already_configured": "This device is already configured.",

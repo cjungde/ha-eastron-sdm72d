@@ -1,3 +1,5 @@
-pytest>=8.0
+# The plugin pins pytest, pytest-asyncio and the Home Assistant release the
+# Home Assistant tests run against (0.13.316 -> Home Assistant 2026.2.3).
+pytest-homeassistant-custom-component==0.13.316
+pymodbus>=3.11,<4
 modbus-connection>=4.12.3,<5
-pytest-asyncio>=0.24

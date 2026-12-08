@@ -138,6 +138,11 @@ quittiert nicht.
 
 ### Zählerpasswort und Vorsicht beim Reset
 
+Der Button **Reset Energy Counters** ist eine Konfigurations-Entität und
+**standardmäßig deaktiviert**, weil ein Druck die Zähler endgültig löscht. Du
+schaltest ihn unter *Einstellungen → Geräte & Dienste → Entitäten* ein. Er ist
+nur verfügbar, solange der Zähler antwortet.
+
 Die Freigabe schreibt das Zählerpasswort. Werkseinstellung ist `1000`; wurde es am
 Zähler geändert, trägst du es unter **Konfigurieren** ein (*Zählerpasswort*).
 Stimmt es nicht, meldet der Button einen Fehler in der Oberfläche.

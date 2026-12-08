@@ -20,7 +20,7 @@ from .const import (
     DEFAULT_SCAN_INTERVAL,
     DOMAIN,
 )
-from .meter import SDM72DMeter
+from .meter import SDM72DMeter, finite_or_none
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -98,7 +98,7 @@ DATA_KEYS: tuple[str, ...] = (
 )
 
 
-class SDM72DCoordinator(DataUpdateCoordinator[dict[str, float]]):
+class SDM72DCoordinator(DataUpdateCoordinator[dict[str, float | None]]):
     """Polls the SDM72D at a fixed interval and distributes data to sensors."""
 
     def __init__(self, hass: HomeAssistant, entry: ConfigEntry) -> None:
@@ -136,7 +136,7 @@ class SDM72DCoordinator(DataUpdateCoordinator[dict[str, float]]):
             update_interval=timedelta(seconds=scan_interval),
         )
 
-    async def _async_update_data(self) -> dict[str, float]:
+    async def _async_update_data(self) -> dict[str, float | None]:
         """Read every measurement in as few requests as the meter allows."""
         try:
             await self.meter.async_update()
@@ -144,8 +144,7 @@ class SDM72DCoordinator(DataUpdateCoordinator[dict[str, float]]):
             raise UpdateFailed(f"Modbus communication error: {exc}") from exc
 
         measurements = self.meter.measurements
-        # "+ 0.0" turns the -0.0 the meter reports for an idle direction into 0.0
         return {
-            key: round(getattr(measurements, key), _PRECISION) + 0.0
+            key: finite_or_none(getattr(measurements, key), _PRECISION)
             for key in DATA_KEYS
         }

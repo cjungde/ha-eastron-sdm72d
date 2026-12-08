@@ -98,20 +98,38 @@ MEASUREMENTS: dict[int, float] = {
     0x000C: 300.0,  # power_l1
     0x000E: 0.0,  # power_l2
     0x0010: 50.0,  # power_l3
+    0x0012: 310.0,  # apparent_power_l1
+    0x0014: 0.0,  # apparent_power_l2
+    0x0016: 55.0,  # apparent_power_l3
+    0x0018: -80.0,  # reactive_power_l1
+    0x001A: 0.0,  # reactive_power_l2
+    0x001C: -20.0,  # reactive_power_l3
+    0x001E: 0.97,  # power_factor_l1
+    0x0020: 1.0,  # power_factor_l2
+    0x0022: 0.91,  # power_factor_l3
     0x002A: 230.2,  # avg_voltage
+    0x002E: 0.583,  # avg_current
     0x0030: 1.75,  # sum of line currents — a trap, see test_neutral_current
     0x0034: 350.0,  # total_power
     0x0038: 400.0,  # total_va
     0x003C: -190.0,  # total_var — a capacitive load
     0x003E: 0.875,  # power_factor
     0x0046: 50.02,  # frequency
+    0x00C8: 398.1,  # voltage_l1_l2
+    0x00CA: 399.5,  # voltage_l2_l3
+    0x00CC: 400.2,  # voltage_l3_l1
+    0x00CE: 399.3,  # avg_line_voltage
     0x0048: 12345.678,  # import_energy
     0x004A: 0.0,  # export_energy — a meter that never exports
     0x00E0: 1.25,  # neutral_current, distinct from the line-current sum
     0x0156: 12345.678,  # total_energy
+    0x0158: 4321.5,  # total_reactive_energy
+    0x0180: 250.5,  # resettable_total
     0x0184: 250.5,  # resettable_import
     0x0186: 0.0,  # resettable_export
     0x018C: 12345.678,  # net_energy
+    0x0500: 350.0,  # import_power
+    0x0502: -0.0,  # export_power — the meter reports an idle direction as -0.0
 }
 
 

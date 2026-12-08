@@ -39,8 +39,10 @@
     },
     "error": {
       "cannot_connect": "Verbindung zum Gerät fehlgeschlagen.",
-      "invalid_slave_id": "Slave-ID nicht erreichbar – Geräteadresse prüfen.",
-      "unknown": "Unbekannter Fehler."
+      "invalid_slave_id": "Das Gateway erreicht keinen Zähler mit dieser Slave-ID – Geräteadresse prüfen.",
+      "unknown": "Unbekannter Fehler.",
+      "no_response": "Keine Antwort vom Zähler – Adresse und Port, Verkabelung, Baudrate und Slave-ID prüfen.",
+      "unsupported_device": "Das Gerät antwortet, ist aber kein SDM72D – Adresse und Slave-ID prüfen."
     },
     "abort": {
       "already_configured": "Dieses Gerät ist bereits konfiguriert.",
@@ -52,7 +54,8 @@
       "init": {
         "title": "Optionen",
         "data": {
-          "scan_interval": "Abfrageintervall (Sekunden)"
+          "scan_interval": "Abfrageintervall (Sekunden)",
+          "meter_password": "Zählerpasswort (zum Zurücksetzen der Zähler)"
         }
       }
     }

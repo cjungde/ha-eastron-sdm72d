@@ -7,6 +7,7 @@ CONF_BAUDRATE = "baudrate"
 CONF_PARITY = "parity"
 CONF_STOPBITS = "stopbits"
 CONF_SCAN_INTERVAL = "scan_interval"
+CONF_METER_PASSWORD = "meter_password"
 
 CONNECTION_TCP = "tcp"
 CONNECTION_RTU = "rtu"
@@ -20,3 +21,4 @@ DEFAULT_BAUDRATE = 9600
 DEFAULT_PARITY = "N"
 DEFAULT_STOPBITS = 1
 DEFAULT_SCAN_INTERVAL = 30
+DEFAULT_METER_PASSWORD = 1000  # factory default of the meter

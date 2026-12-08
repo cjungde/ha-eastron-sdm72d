@@ -3,6 +3,14 @@
 from __future__ import annotations
 
 from modbus_connection import ModbusSerialParams, ModbusTcpParams
+from modbus_connection.exceptions import (
+    GatewayPathUnavailableError,
+    GatewayTargetError,
+    IllegalDataAddressError,
+    IllegalFunctionError,
+    ModbusConnectionError,
+    ModbusTimeoutError,
+)
 
 from .conftest import load_module
 
@@ -76,3 +84,29 @@ def test_a_missing_connection_type_is_treated_as_tcp() -> None:
     params = params_from_entry_data({"host": "192.168.1.50"})
 
     assert params == ModbusTcpParams(host="192.168.1.50", port=502)
+
+
+probe_error_key = load_module("connection").probe_error_key
+
+
+def test_a_gateway_that_reaches_no_meter_means_a_wrong_slave_id() -> None:
+    assert probe_error_key(GatewayTargetError()) == "invalid_slave_id"
+    assert probe_error_key(GatewayPathUnavailableError()) == "invalid_slave_id"
+
+
+def test_an_unit_without_the_register_is_not_an_sdm72d() -> None:
+    assert probe_error_key(IllegalDataAddressError()) == "unsupported_device"
+    assert probe_error_key(IllegalFunctionError()) == "unsupported_device"
+
+
+def test_silence_is_reported_as_no_response() -> None:
+    assert probe_error_key(ModbusTimeoutError()) == "no_response"
+    assert probe_error_key(TimeoutError()) == "no_response"
+
+
+def test_a_dead_link_is_a_connection_failure() -> None:
+    assert probe_error_key(ModbusConnectionError()) == "cannot_connect"
+
+
+def test_an_unrelated_error_is_left_for_the_caller() -> None:
+    assert probe_error_key(ValueError("boom")) is None

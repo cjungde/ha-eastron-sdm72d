@@ -46,6 +46,34 @@ PUBLISHED_KEYS = frozenset(
 )
 
 
+# Measurements added later. Also frozen once published, for the same reason.
+ADDED_KEYS = frozenset(
+    {
+        "apparent_power_l1",
+        "apparent_power_l2",
+        "apparent_power_l3",
+        "reactive_power_l1",
+        "reactive_power_l2",
+        "reactive_power_l3",
+        "power_factor_l1",
+        "power_factor_l2",
+        "power_factor_l3",
+        "voltage_l1_l2",
+        "voltage_l2_l3",
+        "voltage_l3_l1",
+        "avg_line_voltage",
+        "avg_current",
+        "sum_current",
+        "import_power",
+        "export_power",
+        "total_reactive_energy",
+        "resettable_total",
+    }
+)
+
+ALL_KEYS = PUBLISHED_KEYS | ADDED_KEYS
+
+
 def _module(name: str) -> ast.Module:
     return ast.parse((INTEGRATION_DIR / f"{name}.py").read_text())
 
@@ -75,7 +103,7 @@ def _data_keys() -> list[str]:
 
 
 def test_sensor_keys_are_unchanged() -> None:
-    assert set(_sensor_keys()) == PUBLISHED_KEYS
+    assert set(_sensor_keys()) == ALL_KEYS
 
 
 def test_no_sensor_key_appears_twice() -> None:
@@ -86,7 +114,7 @@ def test_no_sensor_key_appears_twice() -> None:
 
 def test_the_coordinator_publishes_exactly_those_keys() -> None:
     """A key a sensor reads but the coordinator never fills is a dead entity."""
-    assert set(_data_keys()) == PUBLISHED_KEYS
+    assert set(_data_keys()) == ALL_KEYS
 
 
 def test_data_keys_has_no_duplicates() -> None:
@@ -119,4 +147,4 @@ def test_the_register_model_declares_exactly_those_names() -> None:
     only possible now that the register model lives in the integration rather
     than in a separate distribution.
     """
-    assert set(_model_fields()) == PUBLISHED_KEYS
+    assert set(_model_fields()) == ALL_KEYS

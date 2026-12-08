@@ -4,7 +4,7 @@ HACS-kompatible Integration für den Eastron SDM72D 3-Phasen-Stromzähler via Mo
 
 ## Sensoren
 
-Die Integration legt ein Gerät **SDM72D** (Eastron, SDM72D-M-2) mit 22 Sensoren und einem Button an.
+Die Integration legt ein Gerät **SDM72D** (Eastron, SDM72D-M-2) mit 41 Sensoren und einem Button an. Die 22 Standard-Sensoren sind sofort aktiv, die 19 weiteren (siehe unten) sind **standardmäßig deaktiviert** und lassen sich unter *Einstellungen → Geräte & Dienste → Entitäten* einzeln einschalten.
 
 | Entity-ID | Messgröße | Einheit | State Class |
 |---|---|---|---|
@@ -32,12 +32,28 @@ Die Integration legt ein Gerät **SDM72D** (Eastron, SDM72D-M-2) mit 22 Sensoren
 | `sensor.sdm72d_net_energy` | Netto-Energie (Import − Export) | kWh | total |
 | `button.sdm72d_reset_energy_counters` | Rücksetzbare Zähler löschen | – | – |
 
+### Weitere Sensoren (standardmäßig deaktiviert)
+
+| Entity-ID | Messgröße | Einheit | State Class |
+|---|---|---|---|
+| `sensor.sdm72d_apparent_power_l1` … `_l3` | Scheinleistung je Phase | VA | measurement |
+| `sensor.sdm72d_reactive_power_l1` … `_l3` | Blindleistung je Phase | var | measurement |
+| `sensor.sdm72d_power_factor_l1` … `_l3` | Leistungsfaktor je Phase | – | measurement |
+| `sensor.sdm72d_voltage_l1_l2`, `_l2_l3`, `_l3_l1` | Außenleiterspannung | V | measurement |
+| `sensor.sdm72d_avg_line_voltage` | Außenleiterspannung, Mittel | V | measurement |
+| `sensor.sdm72d_avg_current` | Strom, Mittel | A | measurement |
+| `sensor.sdm72d_sum_current` | Summe der Leiterströme | A | measurement |
+| `sensor.sdm72d_import_power` | Bezugsleistung | W | measurement |
+| `sensor.sdm72d_export_power` | Einspeiseleistung | W | measurement |
+| `sensor.sdm72d_total_reactive_energy` | Blindenergie gesamt | kvarh | total_increasing |
+| `sensor.sdm72d_resettable_total` | Gesamtenergie, rücksetzbar | kWh | total_increasing |
+
 `net_energy` trägt bewusst `total` statt `total_increasing`: der Wert kann fallen, sobald mehr exportiert als importiert wird.
 
 ## Voraussetzungen
 
 * **Home Assistant 2026.10 oder neuer.** Die Integration bezieht ihre Modbus-Verbindung über `async_get_unit` der `modbus`-Integration und teilt sie sich dadurch mit anderen Integrationen am selben Bus. Diese API gibt es erst ab 2026.9 — das Minimum liegt trotzdem bei 2026.10, weil der Koordinator über `require_timeout` einen Timeout-Boden von 20 s setzt. Diese Methode fehlt in `modbus-connection` 4.10.0, das der gesamte 2026.9-Zweig pinnt; sie kam in 4.12.3, und 2026.10 pinnt 4.12.4. Ohne den Boden bleibt es beim Bibliotheksstandard von 10 s, der zu knapp ist, sobald mehrere Verbraucher hinter einem Lock serialisieren.
-* **Sonst nichts.** `requirements` im Manifest ist leer: Der Modbus-Stack (`modbus-connection`) kommt mit der `modbus`-Integration von Home Assistant selbst, und die Registerkarte des Zählers liegt in `model.py` und `meter.py` im Integrationsverzeichnis. Es wird beim Einrichten nichts nachinstalliert, und es muss nichts aus dem Netz erreichbar sein.
+* **Keine zusätzliche Installation.** Das Manifest verlangt `modbus-connection>=4.12.3`. Diese Bibliothek bringt Home Assistant 2026.10 über die `modbus`-Integration bereits mit (Pin 4.12.4), deshalb wird beim Einrichten normalerweise nichts nachinstalliert. Die Registerkarte des Zählers liegt in `model.py` und `meter.py` im Integrationsverzeichnis.
 
   Bis einschließlich der Vorabversionen von 2.0.0 lag die Registerkarte in einer eigenen Distribution `eastron-sdm-modbus`. Das war sinnvoll, solange sie auch die Blockplanung trug — die kam mit der Umstellung auf die geteilte Verbindung an `modbus_connection.model` und ließ 133 Zeilen reine Deklaration zurück. Dafür eine Veröffentlichungskette zu unterhalten stand in keinem Verhältnis, also ist der Code hierher gezogen.
 
@@ -87,7 +103,12 @@ beantwortet höchstens 30 Parameter je Anfrage.
 | 0x000C (12) | Wirkleistung L1 |
 | 0x000E (14) | Wirkleistung L2 |
 | 0x0010 (16) | Wirkleistung L3 |
+| 0x0012 (18) bis 0x0016 (22) | Scheinleistung L1 bis L3 |
+| 0x0018 (24) bis 0x001C (28) | Blindleistung L1 bis L3 |
+| 0x001E (30) bis 0x0022 (34) | Leistungsfaktor L1 bis L3 |
 | 0x002A (42) | Spannung, Mittel L-N |
+| 0x002E (46) | Strom, Mittel |
+| 0x0030 (48) | Summe der Leiterströme |
 | 0x0034 (52) | Gesamtwirkleistung |
 | 0x0038 (56) | Scheinleistung |
 | 0x003C (60) | Blindleistung |
@@ -95,11 +116,17 @@ beantwortet höchstens 30 Parameter je Anfrage.
 | 0x0046 (70) | Frequenz |
 | 0x0048 (72) | Import-Energie |
 | 0x004A (74) | Export-Energie |
+| 0x00C8 (200) bis 0x00CC (204) | Außenleiterspannung L1-L2, L2-L3, L3-L1 |
+| 0x00CE (206) | Außenleiterspannung, Mittel |
 | 0x00E0 (224) | Neutralleiterstrom |
 | 0x0156 (342) | Gesamtenergie |
+| 0x0158 (344) | Blindenergie gesamt |
+| 0x0180 (384) | Gesamtenergie, rücksetzbar |
 | 0x0184 (388) | Import, rücksetzbar |
 | 0x0186 (390) | Export, rücksetzbar |
 | 0x018C (396) | Netto-Energie |
+| 0x0500 (1280) | Bezugsleistung |
+| 0x0502 (1282) | Einspeiseleistung |
 
 Der Neutralleiterstrom steht auf **0x00E0**, nicht auf 0x0030 — dort liegt die
 Summe der Leiterströme, die bei unsymmetrischer Last davon abweicht.
@@ -108,3 +135,15 @@ Die rücksetzbaren Zähler löscht der Button über zwei Holding-Register: die
 Freigabe (KPPA) auf 0x000E mit dem Zählerpasswort, danach 0x0003 auf 0xF010.
 Letzteres ist schreibgeschützt ohne Antwort — der Zähler führt den Reset aus und
 quittiert nicht.
+
+### Zählerpasswort und Vorsicht beim Reset
+
+Die Freigabe schreibt das Zählerpasswort. Werkseinstellung ist `1000`; wurde es am
+Zähler geändert, trägst du es unter **Konfigurieren** ein (*Zählerpasswort*).
+Stimmt es nicht, meldet der Button einen Fehler in der Oberfläche.
+
+Der Befehl `0x0003` auf `0xF010` heißt im V1.1-Protokoll „reset the resettable
+energy“, im Handbuch des SDM72DM-V2 dagegen „Reset historical data / reset energy
+info“. Ob er dort wirklich nur die rücksetzbaren Zähler löscht, ist nicht
+dokumentiert: Notiere dir vor dem ersten Druck die Gesamtzähler (Import, Export,
+Total kWh) und vergleiche sie danach.

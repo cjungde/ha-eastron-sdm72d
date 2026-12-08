@@ -7,6 +7,7 @@ import logging
 from homeassistant.components.button import ButtonEntity
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from modbus_connection.exceptions import ModbusError
@@ -53,8 +54,9 @@ class SDM72DResetButton(ButtonEntity):
         try:
             await self._coordinator.meter.async_reset_energy()
         except ModbusError as exc:
-            _LOGGER.error("SDM72D reset failed: %s", exc)
-            return
+            raise HomeAssistantError(
+                f"SDM72D reset failed (is the meter password in the options correct?): {exc}"
+            ) from exc
 
         _LOGGER.info("SDM72D resettable energy counters reset")
         await self._coordinator.async_request_refresh()

@@ -10,6 +10,13 @@ from __future__ import annotations
 from typing import Any
 
 from modbus_connection import ModbusSerialParams, ModbusTcpParams
+from modbus_connection.exceptions import (
+    GatewayPathUnavailableError,
+    GatewayTargetError,
+    IllegalDataAddressError,
+    IllegalFunctionError,
+    ModbusError,
+)
 
 from .const import (
     CONF_BAUDRATE,
@@ -71,3 +78,27 @@ def params_from_entry_data(
         bytesize=8,
         framer="rtu",
     )
+
+
+def probe_error_key(error: BaseException) -> str | None:
+    """Name the config-flow error for a failed probe read, or None if unrelated.
+
+    Where in the chain the failure happened says what to check:
+
+    * a gateway exception (0x0A/0x0B) — the gateway answered but no meter
+      answered behind it, so the slave id is wrong
+    * illegal address/function — the unit answered but does not have the
+      register the probe asks for, so it is some other device
+    * a timeout — nothing answered at all: address, wiring, baud rate or, on a
+      serial line, the slave id (a wrong id is indistinguishable from silence)
+    * any other Modbus error — the link itself failed
+    """
+    if isinstance(error, GatewayTargetError | GatewayPathUnavailableError):
+        return "invalid_slave_id"
+    if isinstance(error, IllegalDataAddressError | IllegalFunctionError):
+        return "unsupported_device"
+    if isinstance(error, TimeoutError):
+        return "no_response"
+    if isinstance(error, ModbusError):
+        return "cannot_connect"
+    return None

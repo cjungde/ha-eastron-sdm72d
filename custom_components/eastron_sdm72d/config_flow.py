@@ -15,13 +15,13 @@ from homeassistant.helpers.selector import (
     NumberSelectorConfig,
     NumberSelectorMode,
 )
-from modbus_connection.exceptions import IllegalDataAddressError, ModbusError
 import voluptuous as vol
 
-from .connection import params_from_entry_data
+from .connection import params_from_entry_data, probe_error_key
 from .const import (
     CONF_BAUDRATE,
     CONF_CONNECTION_TYPE,
+    CONF_METER_PASSWORD,
     CONF_PARITY,
     CONF_SCAN_INTERVAL,
     CONF_SERIAL_PORT,
@@ -31,6 +31,7 @@ from .const import (
     CONNECTION_TCP,
     CONNECTION_TCP_RTU,
     DEFAULT_BAUDRATE,
+    DEFAULT_METER_PASSWORD,
     DEFAULT_PARITY,
     DEFAULT_PORT,
     DEFAULT_SCAN_INTERVAL,
@@ -119,18 +120,16 @@ async def _test_connection(hass: HomeAssistant, data: dict) -> str | None:
             async_get_temporary_unit(hass, params, unit_id) as unit,
         ):
             await unit.read_input_registers(0x0034, 2)
-    except IllegalDataAddressError:
-        # Something answered on the link, just not at this unit id.
-        return "invalid_slave_id"
-    except (ModbusError, TimeoutError):
-        return "cannot_connect"
     except HomeAssistantError:
         # The device is already held over different link settings; one
         # connection cannot honour two baud rates at once.
         return "cannot_connect"
-    except Exception:
-        _LOGGER.exception("Unexpected error testing the SDM72D connection")
-        return "unknown"
+    except Exception as err:
+        key = probe_error_key(err)
+        if key is None:
+            _LOGGER.exception("Unexpected error testing the SDM72D connection")
+            return "unknown"
+        return key
 
     return None
 
@@ -238,7 +237,7 @@ class SDM72DConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
 
 class SDM72DOptionsFlow(config_entries.OptionsFlow):
-    """Allow changing the scan interval without re-entering connection details."""
+    """Change the scan interval and the reset password without re-adding the meter."""
 
     def __init__(self, entry) -> None:
         self._entry = entry
@@ -255,7 +254,14 @@ class SDM72DOptionsFlow(config_entries.OptionsFlow):
             {
                 vol.Required(CONF_SCAN_INTERVAL, default=current): vol.All(
                     int, vol.Range(min=5, max=3600)
-                )
+                ),
+                # Only used by the "Reset Energy Counters" button
+                vol.Required(
+                    CONF_METER_PASSWORD,
+                    default=self._entry.options.get(
+                        CONF_METER_PASSWORD, DEFAULT_METER_PASSWORD
+                    ),
+                ): vol.All(int, vol.Range(min=0, max=9999)),
             }
         )
         return self.async_show_form(step_id="init", data_schema=schema)

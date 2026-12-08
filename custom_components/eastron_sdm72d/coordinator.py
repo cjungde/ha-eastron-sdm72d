@@ -13,8 +13,10 @@ from modbus_connection.exceptions import ModbusError
 
 from .connection import params_from_entry_data
 from .const import (
+    CONF_METER_PASSWORD,
     CONF_SCAN_INTERVAL,
     CONF_SLAVE_ID,
+    DEFAULT_METER_PASSWORD,
     DEFAULT_SCAN_INTERVAL,
     DOMAIN,
 )
@@ -31,8 +33,9 @@ _PRECISION = 4
 #: Per-request timeout floor for this unit. `modbus_connection`'s own default
 #: is 10 s, which is not generous on a SHARED connection: requests from every
 #: consumer on the endpoint queue behind one lock, so waiting time adds up
-#: rather than overlapping. This meter polls every 5 s and shares its RS485
-#: gateway with the heat pump, so it is the tightest schedule on the line. An
+#: rather than overlapping. The poll interval is configurable down to 5 s, and this
+#: meter shares its RS485 gateway with the heat pump, so it is the tightest
+#: schedule on the line. An
 #: answer that arrives after the client gave up on it does not vanish — it is
 #: read as the reply to the NEXT request and shows up as `Received unexpected
 #: response with Transaction ID`, followed by a dropped link. That exact line
@@ -60,16 +63,35 @@ DATA_KEYS: tuple[str, ...] = (
     "power_l1",
     "power_l2",
     "power_l3",
+    "apparent_power_l1",
+    "apparent_power_l2",
+    "apparent_power_l3",
+    "reactive_power_l1",
+    "reactive_power_l2",
+    "reactive_power_l3",
+    "power_factor_l1",
+    "power_factor_l2",
+    "power_factor_l3",
+    "voltage_l1_l2",
+    "voltage_l2_l3",
+    "voltage_l3_l1",
+    "avg_line_voltage",
     "avg_voltage",
+    "avg_current",
+    "sum_current",
     "total_power",
     "total_va",
     "total_var",
     "power_factor",
     "frequency",
+    "import_power",
+    "export_power",
     "import_energy",
     "export_energy",
     "neutral_current",
     "total_energy",
+    "total_reactive_energy",
+    "resettable_total",
     "resettable_import",
     "resettable_export",
     "net_energy",
@@ -95,7 +117,12 @@ class SDM72DCoordinator(DataUpdateCoordinator[dict[str, float]]):
             int(entry.data[CONF_SLAVE_ID]),
         )
         unit.require_timeout(_REQUEST_TIMEOUT)
-        self.meter = SDM72DMeter(unit)
+        self.meter = SDM72DMeter(
+            unit,
+            password=float(
+                entry.options.get(CONF_METER_PASSWORD, DEFAULT_METER_PASSWORD)
+            ),
+        )
 
         scan_interval = entry.options.get(
             CONF_SCAN_INTERVAL,
@@ -104,6 +131,7 @@ class SDM72DCoordinator(DataUpdateCoordinator[dict[str, float]]):
         super().__init__(
             hass,
             _LOGGER,
+            config_entry=entry,
             name=DOMAIN,
             update_interval=timedelta(seconds=scan_interval),
         )
@@ -116,4 +144,8 @@ class SDM72DCoordinator(DataUpdateCoordinator[dict[str, float]]):
             raise UpdateFailed(f"Modbus communication error: {exc}") from exc
 
         measurements = self.meter.measurements
-        return {key: round(getattr(measurements, key), _PRECISION) for key in DATA_KEYS}
+        # "+ 0.0" turns the -0.0 the meter reports for an idle direction into 0.0
+        return {
+            key: round(getattr(measurements, key), _PRECISION) + 0.0
+            for key in DATA_KEYS
+        }

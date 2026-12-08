@@ -9,7 +9,7 @@ from .conftest import MEASUREMENTS, SDM72D, SDM72DMeter
 
 
 async def test_every_field_decodes(meter: SDM72DMeter) -> None:
-    """All 22 published measurements come back as the floats that were stored."""
+    """All published measurements come back as the floats that were stored."""
     await meter.async_update()
     m = meter.measurements
 
@@ -36,10 +36,30 @@ async def test_every_field_decodes(meter: SDM72DMeter) -> None:
     assert m.resettable_export == pytest.approx(0.0)
     assert m.net_energy == pytest.approx(12345.678)
 
+    assert m.apparent_power_l1 == pytest.approx(310.0)
+    assert m.apparent_power_l2 == pytest.approx(0.0)
+    assert m.apparent_power_l3 == pytest.approx(55.0)
+    assert m.reactive_power_l1 == pytest.approx(-80.0)
+    assert m.reactive_power_l2 == pytest.approx(0.0)
+    assert m.reactive_power_l3 == pytest.approx(-20.0)
+    assert m.power_factor_l1 == pytest.approx(0.97)
+    assert m.power_factor_l2 == pytest.approx(1.0)
+    assert m.power_factor_l3 == pytest.approx(0.91)
+    assert m.voltage_l1_l2 == pytest.approx(398.1)
+    assert m.voltage_l2_l3 == pytest.approx(399.5)
+    assert m.voltage_l3_l1 == pytest.approx(400.2)
+    assert m.avg_line_voltage == pytest.approx(399.3)
+    assert m.avg_current == pytest.approx(0.583)
+    assert m.sum_current == pytest.approx(1.75)
+    assert m.import_power == pytest.approx(350.0)
+    assert m.export_power == pytest.approx(0.0)
+    assert m.total_reactive_energy == pytest.approx(4321.5)
+    assert m.resettable_total == pytest.approx(250.5)
+
 
 async def test_declared_field_count() -> None:
-    """The model publishes exactly the 22 measurements the integration exposes."""
-    assert len(SDM72D.declared_fields) == 22
+    """The model publishes exactly the 41 measurements the integration exposes."""
+    assert len(SDM72D.declared_fields) == 41
 
 
 async def test_neutral_current_is_not_the_line_current_sum(
@@ -85,7 +105,7 @@ async def test_reads_respect_the_request_limit(
 async def test_the_planned_blocks_match_the_hand_tuned_reads(
     meter: SDM72DMeter, loaded_unit: MockModbusUnit
 ) -> None:
-    """The planner reproduces the six blocks the register map was read with before.
+    """The planner reads the register map in these eight blocks.
 
     Pinned so a later change to the ranges or to the planning limits shows up as
     a diff in the read plan rather than as extra traffic on a shared bus.
@@ -93,10 +113,12 @@ async def test_the_planned_blocks_match_the_hand_tuned_reads(
     await meter.async_update()
 
     assert [(e.address, e.count) for e in loaded_unit.read_events] == [
-        (0x0000, 18),  # per-phase V, I, P
-        (0x002A, 2),  # average voltage
+        (0x0000, 36),  # per-phase V, I, P, VA, var, PF
+        (0x002A, 8),  # average voltage, average and summed line current
         (0x0034, 24),  # totals, PF, frequency, import/export
+        (0x00C8, 8),  # line-to-line voltages
         (0x00E0, 2),  # neutral current
-        (0x0156, 2),  # total active energy
-        (0x0184, 10),  # resettable import/export, net
+        (0x0156, 4),  # total active and reactive energy
+        (0x0180, 14),  # resettable total/import/export, net
+        (0x0500, 4),  # import / export power
     ]

@@ -5,11 +5,6 @@ reaches the meter through two functions of Home Assistant's ``modbus``
 integration, ``async_get_unit`` and ``async_get_temporary_unit``. The tests
 hand it modbus-connection's in-memory mock unit instead, so no socket, no
 serial port and no ``modbus`` configuration is involved.
-
-Those two functions only exist in Home Assistant 2026.9 and later. The
-installable Home Assistant used for these tests can be older, so the names are
-added to the module as placeholders; every test patches the copies the
-integration imported.
 """
 
 from __future__ import annotations
@@ -19,17 +14,12 @@ from contextlib import asynccontextmanager
 from typing import Any
 from unittest.mock import patch
 
-import homeassistant.components.modbus as modbus_component
 from homeassistant.core import HomeAssistant
 from modbus_connection.mock import MockModbusUnit
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-for _name in ("async_get_unit", "async_get_temporary_unit"):
-    if not hasattr(modbus_component, _name):
-        setattr(modbus_component, _name, None)
-
-from custom_components.eastron_sdm72d.const import (  # noqa: E402
+from custom_components.eastron_sdm72d.const import (
     CONF_CONNECTION_TYPE,
     CONF_SCAN_INTERVAL,
     CONF_SLAVE_ID,

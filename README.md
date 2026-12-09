@@ -4,49 +4,65 @@ HACS-kompatible Integration für den Eastron SDM72D 3-Phasen-Stromzähler via Mo
 
 ## Sensoren
 
-Die Integration legt ein Gerät **SDM72D** (Eastron, SDM72D-M-2) mit 41 Sensoren und einem Button an. Die 22 Standard-Sensoren sind sofort aktiv, die 19 weiteren (siehe unten) sind **standardmäßig deaktiviert** und lassen sich unter *Einstellungen → Geräte & Dienste → Entitäten* einzeln einschalten.
+Die Integration legt ein Gerät **SDM72D** (Eastron, SDM72D-M-2) mit 41 Sensoren und einem Button an, geordnet nach Messgröße (Spannung, Strom, Leistung, Energie), je Gruppe L1 bis L3 vor den Summen- und Mittelwerten. Die 22 Standard-Sensoren sind sofort aktiv, die 19 weiteren (Spalte *Standard*) sind **standardmäßig deaktiviert** und lassen sich unter *Einstellungen → Geräte & Dienste → Entitäten* einzeln einschalten.
 
-| Entity-ID | Messgröße | Einheit | State Class |
-|---|---|---|---|
-| `sensor.sdm72d_voltage_l1` | Spannung L1 | V | measurement |
-| `sensor.sdm72d_voltage_l2` | Spannung L2 | V | measurement |
-| `sensor.sdm72d_voltage_l3` | Spannung L3 | V | measurement |
-| `sensor.sdm72d_average_voltage` | Spannung, Mittel L-N | V | measurement |
-| `sensor.sdm72d_current_l1` | Stromstärke L1 | A | measurement |
-| `sensor.sdm72d_current_l2` | Stromstärke L2 | A | measurement |
-| `sensor.sdm72d_current_l3` | Stromstärke L3 | A | measurement |
-| `sensor.sdm72d_neutral_current` | Neutralleiterstrom | A | measurement |
-| `sensor.sdm72d_active_power_l1` | Wirkleistung L1 | W | measurement |
-| `sensor.sdm72d_active_power_l2` | Wirkleistung L2 | W | measurement |
-| `sensor.sdm72d_active_power_l3` | Wirkleistung L3 | W | measurement |
-| `sensor.sdm72d_active_power` | Wirkleistung gesamt | W | measurement |
-| `sensor.sdm72d_apparent_power` | Scheinleistung | VA | measurement |
-| `sensor.sdm72d_reactive_power` | Blindleistung | var | measurement |
-| `sensor.sdm72d_power_factor` | Leistungsfaktor | – | measurement |
-| `sensor.sdm72d_frequency` | Netzfrequenz | Hz | measurement |
-| `sensor.sdm72d_import_energy` | Import-Energie | kWh | total_increasing |
-| `sensor.sdm72d_export_energy` | Export-Energie | kWh | total_increasing |
-| `sensor.sdm72d_total_energy` | Gesamtenergie (Import + Export) | kWh | total_increasing |
-| `sensor.sdm72d_resettable_import_energy` | Import, rücksetzbar | kWh | total_increasing |
-| `sensor.sdm72d_resettable_export_energy` | Export, rücksetzbar | kWh | total_increasing |
-| `sensor.sdm72d_net_energy` | Netto-Energie (Import − Export) | kWh | total |
-| `button.sdm72d_reset_energy_counters` | Rücksetzbare Zähler löschen | – | – |
+| Entity-ID | Messgröße | Einheit | State Class | Standard |
+|---|---|---|---|---|
+| **Spannung (Leiter–Neutral)** | | | | |
+| `sensor.sdm72d_voltage_l1` | Spannung L1 | V | measurement | aktiv |
+| `sensor.sdm72d_voltage_l2` | Spannung L2 | V | measurement | aktiv |
+| `sensor.sdm72d_voltage_l3` | Spannung L3 | V | measurement | aktiv |
+| `sensor.sdm72d_average_voltage` | Spannung, Mittel L-N | V | measurement | aktiv |
+| **Spannung (Außenleiter)** | | | | |
+| `sensor.sdm72d_voltage_l1_l2` | Außenleiterspannung L1-L2 | V | measurement | deaktiviert |
+| `sensor.sdm72d_voltage_l2_l3` | Außenleiterspannung L2-L3 | V | measurement | deaktiviert |
+| `sensor.sdm72d_voltage_l3_l1` | Außenleiterspannung L3-L1 | V | measurement | deaktiviert |
+| `sensor.sdm72d_average_line_voltage` | Außenleiterspannung, Mittel | V | measurement | deaktiviert |
+| **Strom** | | | | |
+| `sensor.sdm72d_current_l1` | Stromstärke L1 | A | measurement | aktiv |
+| `sensor.sdm72d_current_l2` | Stromstärke L2 | A | measurement | aktiv |
+| `sensor.sdm72d_current_l3` | Stromstärke L3 | A | measurement | aktiv |
+| `sensor.sdm72d_average_current` | Strom, Mittel | A | measurement | deaktiviert |
+| `sensor.sdm72d_sum_of_line_currents` | Summe der Leiterströme | A | measurement | deaktiviert |
+| `sensor.sdm72d_neutral_current` | Neutralleiterstrom | A | measurement | aktiv |
+| **Wirkleistung** | | | | |
+| `sensor.sdm72d_active_power_l1` | Wirkleistung L1 | W | measurement | aktiv |
+| `sensor.sdm72d_active_power_l2` | Wirkleistung L2 | W | measurement | aktiv |
+| `sensor.sdm72d_active_power_l3` | Wirkleistung L3 | W | measurement | aktiv |
+| `sensor.sdm72d_active_power` | Wirkleistung gesamt | W | measurement | aktiv |
+| `sensor.sdm72d_import_power` | Bezugsleistung | W | measurement | deaktiviert |
+| `sensor.sdm72d_export_power` | Einspeiseleistung | W | measurement | deaktiviert |
+| **Scheinleistung** | | | | |
+| `sensor.sdm72d_apparent_power_l1` | Scheinleistung L1 | VA | measurement | deaktiviert |
+| `sensor.sdm72d_apparent_power_l2` | Scheinleistung L2 | VA | measurement | deaktiviert |
+| `sensor.sdm72d_apparent_power_l3` | Scheinleistung L3 | VA | measurement | deaktiviert |
+| `sensor.sdm72d_apparent_power` | Scheinleistung gesamt | VA | measurement | aktiv |
+| **Blindleistung** | | | | |
+| `sensor.sdm72d_reactive_power_l1` | Blindleistung L1 | var | measurement | deaktiviert |
+| `sensor.sdm72d_reactive_power_l2` | Blindleistung L2 | var | measurement | deaktiviert |
+| `sensor.sdm72d_reactive_power_l3` | Blindleistung L3 | var | measurement | deaktiviert |
+| `sensor.sdm72d_reactive_power` | Blindleistung gesamt | var | measurement | aktiv |
+| **Leistungsfaktor** | | | | |
+| `sensor.sdm72d_power_factor_l1` | Leistungsfaktor L1 | – | measurement | deaktiviert |
+| `sensor.sdm72d_power_factor_l2` | Leistungsfaktor L2 | – | measurement | deaktiviert |
+| `sensor.sdm72d_power_factor_l3` | Leistungsfaktor L3 | – | measurement | deaktiviert |
+| `sensor.sdm72d_power_factor` | Leistungsfaktor gesamt | – | measurement | aktiv |
+| **Frequenz** | | | | |
+| `sensor.sdm72d_frequency` | Netzfrequenz | Hz | measurement | aktiv |
+| **Energiezähler** | | | | |
+| `sensor.sdm72d_import_energy` | Import-Energie | kWh | total_increasing | aktiv |
+| `sensor.sdm72d_export_energy` | Export-Energie | kWh | total_increasing | aktiv |
+| `sensor.sdm72d_total_energy` | Gesamtenergie (Import + Export) | kWh | total_increasing | aktiv |
+| `sensor.sdm72d_net_energy` | Netto-Energie (Import − Export) | kWh | total | aktiv |
+| `sensor.sdm72d_total_reactive_energy` | Blindenergie gesamt | kvarh | total_increasing | deaktiviert |
+| **Rücksetzbare Energiezähler** | | | | |
+| `sensor.sdm72d_resettable_import_energy` | Import, rücksetzbar | kWh | total_increasing | aktiv |
+| `sensor.sdm72d_resettable_export_energy` | Export, rücksetzbar | kWh | total_increasing | aktiv |
+| `sensor.sdm72d_resettable_total_energy` | Gesamtenergie, rücksetzbar | kWh | total_increasing | deaktiviert |
 
-### Weitere Sensoren (standardmäßig deaktiviert)
-
-| Entity-ID | Messgröße | Einheit | State Class |
-|---|---|---|---|
-| `sensor.sdm72d_apparent_power_l1` … `_l3` | Scheinleistung je Phase | VA | measurement |
-| `sensor.sdm72d_reactive_power_l1` … `_l3` | Blindleistung je Phase | var | measurement |
-| `sensor.sdm72d_power_factor_l1` … `_l3` | Leistungsfaktor je Phase | – | measurement |
-| `sensor.sdm72d_voltage_l1_l2`, `_l2_l3`, `_l3_l1` | Außenleiterspannung | V | measurement |
-| `sensor.sdm72d_average_line_voltage` | Außenleiterspannung, Mittel | V | measurement |
-| `sensor.sdm72d_average_current` | Strom, Mittel | A | measurement |
-| `sensor.sdm72d_sum_of_line_currents` | Summe der Leiterströme | A | measurement |
-| `sensor.sdm72d_import_power` | Bezugsleistung | W | measurement |
-| `sensor.sdm72d_export_power` | Einspeiseleistung | W | measurement |
-| `sensor.sdm72d_total_reactive_energy` | Blindenergie gesamt | kvarh | total_increasing |
-| `sensor.sdm72d_resettable_total_energy` | Gesamtenergie, rücksetzbar | kWh | total_increasing |
+| Entity-ID | Funktion | Einheit | State Class | Standard |
+|---|---|---|---|---|
+| `button.sdm72d_reset_energy_counters` | Rücksetzbare Zähler löschen | – | – | deaktiviert |
 
 **Entity-IDs:** Die Tabellen zeigen die IDs, wie sie Home Assistant aus dem Gerätenamen
 bildet. Liegt das Gerät in einem Bereich, kann Home Assistant ihn bei *neu* angelegten

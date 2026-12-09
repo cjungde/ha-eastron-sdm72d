@@ -3,5 +3,5 @@
 # needs Python 3.14). The extra of modbus-connection pulls in what Home
 # Assistant's own modbus integration needs to be importable.
 pytest-homeassistant-custom-component==0.13.375
-pymodbus>=3.11,<4
+pymodbus>=3.16.3,<4
 modbus-connection[tmodbus]>=4.12.8,<5

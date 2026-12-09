@@ -40,13 +40,26 @@ Die Integration legt ein Gerät **SDM72D** (Eastron, SDM72D-M-2) mit 41 Sensoren
 | `sensor.sdm72d_reactive_power_l1` … `_l3` | Blindleistung je Phase | var | measurement |
 | `sensor.sdm72d_power_factor_l1` … `_l3` | Leistungsfaktor je Phase | – | measurement |
 | `sensor.sdm72d_voltage_l1_l2`, `_l2_l3`, `_l3_l1` | Außenleiterspannung | V | measurement |
-| `sensor.sdm72d_avg_line_voltage` | Außenleiterspannung, Mittel | V | measurement |
-| `sensor.sdm72d_avg_current` | Strom, Mittel | A | measurement |
-| `sensor.sdm72d_sum_current` | Summe der Leiterströme | A | measurement |
+| `sensor.sdm72d_average_line_voltage` | Außenleiterspannung, Mittel | V | measurement |
+| `sensor.sdm72d_average_current` | Strom, Mittel | A | measurement |
+| `sensor.sdm72d_sum_of_line_currents` | Summe der Leiterströme | A | measurement |
 | `sensor.sdm72d_import_power` | Bezugsleistung | W | measurement |
 | `sensor.sdm72d_export_power` | Einspeiseleistung | W | measurement |
 | `sensor.sdm72d_total_reactive_energy` | Blindenergie gesamt | kvarh | total_increasing |
-| `sensor.sdm72d_resettable_total` | Gesamtenergie, rücksetzbar | kWh | total_increasing |
+| `sensor.sdm72d_resettable_total_energy` | Gesamtenergie, rücksetzbar | kWh | total_increasing |
+
+**Entity-IDs:** Die Tabellen zeigen die IDs, wie sie Home Assistant aus dem Gerätenamen
+bildet. Liegt das Gerät in einem Bereich, kann Home Assistant ihn bei *neu* angelegten
+Entitäten voranstellen (z. B. `sensor.ug_heizung_sdm72d_voltage_l1_l2`). Bereits
+bestehende Entitäten behalten ihre ID. Wer einheitliche Namen möchte, benennt die neuen
+unter *Einstellungen → Geräte & Dienste → Entitäten* um (Entität öffnen → Zahnrad →
+Entitäts-ID).
+
+**Leistungsfaktor:** Der Zähler meldet je Phase den Verschiebungsfaktor (Wirk- zu
+Wirk- und Blindleistung), der Gesamtwert `power_factor` dagegen das Verhältnis von Wirk-
+zu Scheinleistung inklusive Oberschwingungen. Beide Werte sind deshalb bei nichtlinearen
+Verbrauchern (z. B. Wechselrichter-Wärmepumpen) nicht direkt vergleichbar: gemessen
+wurden etwa 0,99 je Phase gegenüber 0,92 gesamt.
 
 `net_energy` trägt bewusst `total` statt `total_increasing`: der Wert kann fallen, sobald mehr exportiert als importiert wird.
 

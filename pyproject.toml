@@ -1,5 +1,5 @@
 [tool.ruff]
-target-version = "py313"
+target-version = "py314"
 line-length = 88
 # Helper/one-off scripts under tools/ are not part of the shipped integration.
 extend-exclude = ["tools"]

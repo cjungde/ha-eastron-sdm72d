@@ -181,3 +181,7 @@ energy“, im Handbuch des SDM72DM-V2 dagegen „Reset historical data / reset e
 info“. Ob er dort wirklich nur die rücksetzbaren Zähler löscht, ist nicht
 dokumentiert: Notiere dir vor dem ersten Druck die Gesamtzähler (Import, Export,
 Total kWh) und vergleiche sie danach.
+
+## Lizenz
+
+MIT, siehe [LICENSE](LICENSE).
